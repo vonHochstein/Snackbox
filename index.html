@@ -34,7 +34,7 @@
     }
 
     *{box-sizing:border-box}
-    html,body{height:100%}
+    html,body{min-height:100%}
     body{
       margin:0;
       font: 16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
@@ -45,6 +45,8 @@
         radial-gradient(700px 500px at 40% 120%, rgba(34,197,94,.16), transparent 55%),
         linear-gradient(180deg, var(--bg0), var(--bg1));
       overflow-x:hidden;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
     }
 
     /* subtle animated noise-ish sheen */
@@ -226,6 +228,24 @@
       padding-left: 2px;
     }
 
+    .srOnly{
+      position:absolute !important;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+
+    .tapHint{
+      font-size:.80rem;
+      color:var(--muted2);
+      margin-top:4px;
+    }
+
     .row{
       display:flex;
       gap: 10px;
@@ -327,6 +347,132 @@
       .badge{font-size:.82rem}
       input,textarea,select{font-size:.98rem}
     }
+
+    .choiceGrid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .chipChoice{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: 12px 12px;
+    border-radius: 14px;
+    background: rgba(12,22,42,.70);
+    border: 1px solid rgba(255,255,255,.12);
+    user-select:none;
+    transition: transform .06s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .chipChoice input{
+    width: 18px;
+    height: 18px;
+    accent-color: rgba(6,182,212,.95);
+    flex: 0 0 auto;
+  }
+
+  .chipChoice span{
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: .15px;
+  }
+
+  .chipChoice:has(input:checked){
+    border-color: rgba(34,197,94,.40);
+    box-shadow: 0 0 0 3px rgba(34,197,94,.10) inset;
+  }
+
+  @media (min-width: 520px){
+    .choiceGrid{ grid-template-columns: 1fr 1fr; }
+  }
+
+  .productList{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .productItem{
+    display:grid;
+    grid-template-columns:56px 1fr;
+    gap:12px;
+    align-items:center;
+    padding:10px;
+    border-radius:14px;
+    background: rgba(12,22,42,.70);
+    border: 1px solid rgba(255,255,255,.12);
+    cursor:pointer;
+    transition: transform .06s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+
+  .productItem img{
+    width:56px;
+    height:56px;
+    object-fit:cover;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.15);
+  }
+
+  .productText{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+
+  .productTitle{
+    font-weight:600;
+    font-size:.95rem;
+  }
+
+  .productMeta{
+    font-size:.80rem;
+    color:var(--muted2);
+  }
+
+
+  .productItem:has(input:checked){
+    border-color: rgba(34,197,94,.45);
+    box-shadow: 0 0 0 3px rgba(34,197,94,.12) inset, 0 8px 20px rgba(0,0,0,.35);
+    background: rgba(18,34,60,.85);
+  }
+
+  .productItem:active{
+    transform: translateY(1px) scale(.995);
+  }
+
+  .block{
+    margin-bottom:16px;
+    padding:14px;
+    border-radius:16px;
+    background: rgba(15,26,46,.55);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  }
+
+  .blockTitle{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    font-size:.95rem;
+    font-weight:700;
+    margin:0 0 10px 0;
+    color:var(--text);
+  }
+
+  .blockTitle small{
+    font-size:.78rem;
+    font-weight:600;
+    color:var(--muted2);
+  }
+
+  .blockDivider{
+    height:1px;
+    margin:10px 0 12px 0;
+    background: linear-gradient(90deg, rgba(255,255,255,.12), rgba(255,255,255,0));
+  }
   </style>
 </head>
 
@@ -351,11 +497,6 @@
           </div>
         </div>
 
-        <div class="badgeRow" aria-hidden="true">
-          <span class="badge"><span class="dot"></span> mobil optimiert</span>
-          <span class="badge">2 Minuten</span>
-          <span class="badge">nur Wunsch & Häufigkeit</span>
-        </div>
       </header>
 
       <form action="https://formspree.io/f/xojkadkw" method="POST" class="panel" autocomplete="on">
@@ -364,35 +505,85 @@
         <!-- Redirect back to this page with query param you can use for status -->
         <input type="hidden" name="_next" value="./?success=1" />
 
-        <div class="grid">
-          <div>
-            <label class="req" for="snack">Snackwunsch</label>
-            <textarea id="snack" name="snackwunsch" placeholder="z. B. Kinder Bueno, Beef Jerky, Apfelringe, Studentenfutter…" required></textarea>
-            <div class="hint">Je konkreter, desto besser (Marke/Variante/Größe).</div>
-          </div>
+        <!-- BLOCK 1: PRODUKTVORSCHLÄGE -->
+        <div class="block">
+          <div class="blockTitle">Vorgeschlagene Produkte (Antippen zum Auswählen)</div>
+          <div class="blockDivider"></div>
 
-          <div>
-            <label for="link">Optional: Link zum Produkt</label>
-            <input id="link" name="produkt_link" type="url" inputmode="url" placeholder="https://… (z. B. Amazon/Metro/Hersteller)" />
-            <div class="hint">Hilft mir, wenn es mehrere Varianten gibt.</div>
-          </div>
+          <div class="productList">
 
-          <div>
-            <label class="req" for="freq">Wie oft würdest du das kaufen?</label>
-            <div class="selectWrap">
-              <select id="freq" name="kaufhaeufigkeit" required>
-                <option value="" disabled selected>Bitte auswählen…</option>
-                <option value="selten">selten (1×/Monat oder weniger)</option>
-                <option value="manchmal">manchmal (2–3×/Monat)</option>
-                <option value="oft">oft (1×/Woche oder mehr)</option>
-              </select>
-            </div>
-          </div>
+            <label class="productItem">
+              <input class="srOnly" type="checkbox" name="vorschlaege[]" value="Uncle_Bens_Reis">
+              <img src="https://m.media-amazon.com/images/I/81WA03RPxFL._AC_UF350,350_QL50_.jpg" alt="Uncle Bens Reis">
+              <div class="productText">
+                <div class="productTitle">Uncle Bens Reis</div>
+                <div class="productMeta">verschiedene Sorten (bitte unten im Kommentar erwähnen)</div>
+                <div class="price">2,00 €</div>
+              </div>
+            </label>
 
-          <div>
-            <label for="note">Optional: Kommentar</label>
-            <input id="note" name="kommentar" type="text" placeholder="z. B. lieber ohne Nüsse / zuckerfrei / auch als Getränk ok" />
+            <label class="productItem">
+              <input class="srOnly" type="checkbox" name="vorschlaege[]" value="Haribo_Goldbaeren">
+              <img src="https://www.worldofsweets.de/out/pictures/master/product/1/haribo-goldbaeren-175g-no1-2125.jpg" alt="Haribo Goldbären">
+              <div class="productText">
+                <div class="productTitle">Haribo Goldbären</div>
+                <div class="productMeta"></div>
+                <div class="price">2,00 €</div>
+              </div>
+            </label>
+
+            <label class="productItem">
+              <input class="srOnly" type="checkbox" name="vorschlaege[]" value="Erasco_Eintoepfe">
+              <img src="https://www.edeka24.de/out/pictures/generated/product/1/665_665_90/erascolemw.jpg" alt="Erasco Eintöpfe">
+              <div class="productText">
+                <div class="productTitle">Erasco Eintöpfe</div>
+                <div class="productMeta">verschiedene Sorten (bitte unten im Kommentar erwähnen)</div>
+                <div class="price">3,80 €</div>
+              </div>
+            </label>
+
+            <label class="productItem">
+              <input class="srOnly" type="checkbox" name="vorschlaege[]" value="Maggi_5_Minuten_Terrine">
+              <img src="https://www.edeka24.de/out/pictures/generated/product/1/665_665_90/maggi_5_minuten_terrine_kartoffelbrei_mit_fleischklchen.jpg" alt="Maggi 5 Minuten Terrine">
+              <div class="productText">
+                <div class="productTitle">Maggi 5 Minuten Terrine</div>
+                <div class="productMeta">verschiedene Sorten (bitte unten im Kommentar erwähnen)</div>
+                <div class="price">2,00 €</div>
+              </div>
+            </label>
+
+            <label class="productItem">
+              <input class="srOnly" type="checkbox" name="vorschlaege[]" value="Rockstar_Energy_Drink">
+              <img src="img/Rockstar_Energy.jpg" alt="Rockstar Energy Drink">
+              <div class="productText">
+                <div class="productTitle">Rockstar Energy Drink</div>
+                <div class="productMeta">verschiedene Sorten (bitte unten im Kommentar erwähnen)</div>
+                <div class="price">2,00 €</div>
+              </div>
+            </label>
+
           </div>
+        </div>
+
+        <!-- BLOCK 2: FREIER PRODUKTVORSCHLAG -->
+        <div class="block">
+          <div class="blockTitle">Eigenen Snack vorschlagen</div>
+          <div class="blockDivider"></div>
+
+          <label class="req" for="snack">Snack / Produkt</label>
+          <textarea id="snack" name="snackwunsch" placeholder="z. B. Beef Jerky, Apfelchips, spezieller Proteinriegel…"></textarea>
+
+          <label for="link">Optional: Produktlink</label>
+          <input id="link" name="produkt_link" type="url" inputmode="url" placeholder="https://… (Shop / Hersteller / Beispielprodukt)">
+        </div>
+
+        <!-- BLOCK 3: ALLGEMEINE RÜCKMELDUNG -->
+        <div class="block">
+          <div class="blockTitle">Allgemeine Rückmeldung</div>
+          <div class="blockDivider"></div>
+
+          <label for="note">Kommentar / Hinweis</label>
+          <textarea id="note" name="kommentar" placeholder="Ideen, Verbesserungsvorschläge oder sonstige Hinweise…"></textarea>
         </div>
 
         <div class="actions">
@@ -416,13 +607,13 @@
             <path d="M12 7v6l4 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <div>
-            <div><strong>Hinweis:</strong> Keine Anmeldung, keine E-Mail nötig. Wenn du anonym bleiben willst, einfach keine persönlichen Angaben ins Kommentar-Feld schreiben.</div>
+            <div><strong>Hinweis:</strong> Keine Anmeldung, keine E-Mail nötig.</div>
           </div>
         </div>
       </form>
 
       <footer>
-        Snackbox • Wünsche & Feedback
+        Philipp Hochstein • Snackbox • Wünsche & Feedback
       </footer>
     </main>
   </div>
