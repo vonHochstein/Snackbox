@@ -492,7 +492,7 @@
             </svg>
           </div>
           <div>
-            <h1>Snackbox Wünsche</h1>
+            <h1>SnackBAR Feedback</h1>
             <p class="sub">Sag mir kurz, was rein soll – ich checke Einkauf & Verfügbarkeit.</p>
           </div>
         </div>
@@ -505,7 +505,7 @@
         <!-- Redirect back to this page with query param you can use for status -->
         <input type="hidden" name="_next" value="./?success=1" />
 
-        <!-- BLOCK 1: PRODUKTVORSCHLÄGE -->
+        <!-- BLOCK 1: PRODUKTVORSCHLÄGE 
         <div class="block">
           <div class="blockTitle">Vorgeschlagene Produkte (Antippen zum Auswählen)</div>
           <div class="blockDivider"></div>
@@ -564,10 +564,11 @@
 
           </div>
         </div>
+        -->
 
         <!-- BLOCK 2: FREIER PRODUKTVORSCHLAG -->
         <div class="block">
-          <div class="blockTitle">Eigenen Snack vorschlagen</div>
+          <div class="blockTitle">Snack wünschen</div>
           <div class="blockDivider"></div>
 
           <label class="req" for="snack">Snack / Produkt</label>
@@ -583,12 +584,12 @@
           <div class="blockDivider"></div>
 
           <label for="note">Kommentar / Hinweis</label>
-          <textarea id="note" name="kommentar" placeholder="Ideen, Verbesserungsvorschläge oder sonstige Hinweise…"></textarea>
+          <textarea id="note" name="kommentar" placeholder=""></textarea>
         </div>
 
         <div class="actions">
-          <button type="submit">Wunsch absenden</button>
-          <button type="reset" class="secondary">Zurücksetzen</button>
+          <button type="submit">Feedback absenden</button>
+          <!--<button type="reset" class="secondary">Zurücksetzen</button>-->
         </div>
 
         <div id="statusOk" class="status ok" role="status" aria-live="polite">
@@ -614,9 +615,9 @@
     </main>
   </div>
 
-<footer>
-     Philipp Hochstein • Snackbox • Wünsche & Feedback
-</footer>
+      <footer>
+        Philipp Hochstein • SnackBAR • Wünsche & Feedback
+      </footer>
 
   <script>
     // Lightweight status display based on URL query (no dependencies)
